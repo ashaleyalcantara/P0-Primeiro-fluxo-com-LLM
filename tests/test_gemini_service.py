@@ -118,7 +118,26 @@ class TestCallGemini(unittest.TestCase):
             str(context.exception),
             "Ocorreu um erro ao processar sua solicitação no Gemini."
         )
+    def test_authentication_error(self):
+        client = Mock()
 
+        AuthenticationError = type(
+            "AuthenticationError",
+            (Exception,),
+            {}
+        )
+
+        client.interactions.create.side_effect = AuthenticationError(
+            "Invalid API key"
+        )
+
+        with self.assertRaises(GeminiServiceError) as context:
+            call_gemini(client, "prompt de teste")
+
+        self.assertEqual(
+            str(context.exception),
+            "A credencial do Gemini é inválida. Verifique sua configuração."
+        )
 
 if __name__ == "__main__":
     unittest.main()
