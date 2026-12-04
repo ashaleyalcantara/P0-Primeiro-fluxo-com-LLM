@@ -1,0 +1,124 @@
+import unittest
+from unittest.mock import Mock, patch
+
+import httpx2
+from google.genai.errors import APIError, ClientError, ServerError
+
+from gemini_service import (
+    GeminiServiceError,
+    call_gemini,
+    process_response
+)
+
+class TestProcessResponse(unittest.TestCase):
+
+    def test_empty_response(self):
+        interaction = Mock()
+        interaction.output_text = ""
+
+        with self.assertRaises(ValueError) as context:
+            process_response(interaction)
+
+        self.assertEqual(
+            str(context.exception),
+            "O modelo retornou uma resposta vazia."
+        )
+    def test_response_with_only_spaces(self):
+        interaction = Mock()
+        interaction.output_text = "   "
+
+        with self.assertRaises(ValueError):
+            process_response(interaction)
+
+    def test_valid_response(self):
+        interaction = Mock()
+        interaction.output_text = "  Análise sintática concluída.  "
+
+        result = process_response(interaction)
+
+        self.assertEqual(result, "Análise sintática concluída.")
+    def test_unexpected_response_format(self):
+        interaction = object()
+
+        with self.assertRaises(ValueError) as context:
+            process_response(interaction)
+
+        self.assertEqual(
+            str(context.exception),
+            "O modelo retornou uma resposta em formato inesperado."
+        )
+
+class TestCallGemini(unittest.TestCase):
+
+    def test_timeout(self):
+        client = Mock()
+        client.interactions.create.side_effect = httpx2.TimeoutException(
+            "timeout"
+        )
+
+        with self.assertRaises(GeminiServiceError) as context:
+            call_gemini(client, "prompt de teste")
+
+        self.assertEqual(
+            str(context.exception),
+            "A solicitação demorou demais. Tente novamente."
+        )
+    def test_connection_error(self):
+        client = Mock()
+        client.interactions.create.side_effect = httpx2.ConnectError(
+            "connection error"
+        )
+
+        with self.assertRaises(GeminiServiceError) as context:
+            call_gemini(client, "prompt de teste")
+
+        self.assertEqual(
+            str(context.exception),
+            "Não foi possível conectar ao Gemini. Verifique sua conexão."
+        )    
+    def test_server_error(self):
+        client = Mock()
+        client.interactions.create.side_effect = ServerError(
+            500,
+            {"message": "Internal server error"}
+        )
+
+        with self.assertRaises(GeminiServiceError) as context:
+            call_gemini(client, "prompt de teste")
+
+        self.assertEqual(
+            str(context.exception),
+            "O serviço Gemini está temporariamente indisponível. Tente novamente mais tarde."
+        )
+    def test_invalid_api_key(self):
+        client = Mock()
+        client.interactions.create.side_effect = ClientError(
+            401,
+            {"message": "API key not valid"}
+        )
+
+        with self.assertRaises(GeminiServiceError) as context:
+            call_gemini(client, "prompt de teste")
+
+        self.assertEqual(
+            str(context.exception),
+            "A credencial do Gemini é inválida. Verifique sua configuração."
+        )
+    def test_generic_api_error(self):
+        client = Mock()
+        client.interactions.create.side_effect = APIError(
+            400,
+            {"message": "Bad request"}
+        )
+
+        with self.assertRaises(GeminiServiceError) as context:
+            call_gemini(client, "prompt de teste")
+
+        self.assertEqual(
+            str(context.exception),
+            "Ocorreu um erro ao processar sua solicitação no Gemini."
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

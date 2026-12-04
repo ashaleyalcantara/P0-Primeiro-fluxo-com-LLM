@@ -1,57 +1,126 @@
 # Analisador Sintático de Frases em Português
 
-Projeto desenvolvido como parte do **P0 — P0-PRIMEIRO-FLUXO-LLM**, com o objetivo de explorar a integração entre Python e Modelos de Linguagem de Grande Porte (LLMs).
+Projeto desenvolvido como parte do **P0 — Primeiro Fluxo com LLM**, com o objetivo de explorar a integração entre Python e Modelos de Linguagem de Grande Porte (LLMs).
 
 ## Sobre o projeto
 
 O Analisador Sintático de Frases em Português é uma aplicação executada pelo terminal que utiliza a API do Google Gemini para realizar análises sintáticas de frases fornecidas pelo usuário.
 
-A aplicação recebe uma frase em língua portuguesa, envia o conteúdo para um modelo de linguagem e apresenta os elementos sintáticos identificados, acompanhados de explicações sobre suas funções na oração.
+A aplicação recebe uma frase em língua portuguesa, envia uma solicitação ao modelo de linguagem e apresenta os elementos sintáticos identificados, acompanhados de explicações sobre suas funções na oração.
 
-## Funcionalidades
+## Problema e público-alvo
 
-- Recebimento de frases em português pelo terminal.
-- Integração com a API do Google Gemini.
-- Identificação dos elementos sintáticos:
-  - Sujeito;
-  - Núcleo do sujeito;
-  - Predicado;
-  - Núcleo do predicado;
-  - Verbo;
-  - Objeto direto;
-  - Objeto indireto;
-  - Adjunto adverbial e seu tipo, quando identificado.
-- Apresentação dos resultados em texto simples.
-- Explicação aprofundada das relações entre os elementos sintáticos.
+Estudantes que estão aprendendo sintaxe da língua portuguesa podem apresentar dificuldades para identificar os elementos que constituem uma oração e compreender as relações entre eles.
+
+O projeto busca auxiliar estudantes nesse processo, oferecendo uma análise sintática acompanhada de explicações sobre a estrutura das frases.
+
+**Problema escolhido:** auxiliar na identificação e compreensão dos elementos sintáticos de frases em língua portuguesa por meio de uma análise automatizada.
+
+**Público-alvo:** estudantes que desejam compreender melhor a estrutura sintática das orações.
+
+## Justificativa para utilização de um LLM
+
+A análise sintática envolve interpretação de linguagem natural, identificação de relações entre palavras e compreensão do contexto da oração.
+
+Diferentemente de uma classificação baseada apenas em regras fixas, um modelo de linguagem pode interpretar diferentes construções linguísticas e produzir explicações contextualizadas sobre os elementos identificados.
+
+Por esse motivo, foi escolhido um Modelo de Linguagem de Grande Porte para realizar a análise das frases e apresentar os resultados em linguagem natural.
+
+## Funcionamento da solução
+
+A aplicação funciona por meio de uma interface de terminal e realiza as seguintes etapas:
+
+1. Recebe uma frase em língua portuguesa.
+2. Verifica se a entrada foi preenchida.
+3. Carrega as configurações de acesso ao Google Gemini.
+4. Prepara as instruções para a análise sintática.
+5. Envia a solicitação ao modelo de linguagem.
+6. Processa a resposta recebida.
+7. Apresenta os elementos sintáticos e uma explicação aprofundada ao usuário.
+
+A aplicação identifica os seguintes elementos:
+
+- Sujeito;
+- Núcleo do sujeito;
+- Predicado;
+- Núcleo do predicado;
+- Verbo;
+- Objeto direto;
+- Objeto indireto;
+- Adjunto adverbial e seu tipo, quando identificado.
 
 ## Tecnologias utilizadas
 
-- **Python 3.14:** linguagem de programação utilizada no desenvolvimento.
-- **Google Gemini API:** modelo de linguagem utilizado para realizar a análise sintática.
-- **google-genai:** SDK para integração com a API do Gemini.
-- **python-dotenv:** biblioteca utilizada para carregar variáveis de ambiente.
+- **Python 3.14.0:** linguagem de programação utilizada no desenvolvimento.
+- **Google Gemini API:** serviço utilizado para realizar a análise sintática.
+- **gemini-3.5-flash-lite:** modelo de linguagem utilizado.
+- **google-genai 3.5.0:** SDK para integração com a API do Gemini.
+- **python-dotenv 1.2.4:** biblioteca utilizada para carregar variáveis de ambiente.
+- **httpx2 2.16.2:** biblioteca utilizada no tratamento de exceções de comunicação e timeout.
+- **unittest:** framework utilizado nos testes automatizados.
+- **unittest.mock:** recursos utilizados para simular comportamentos e respostas do serviço.
+
+As dependências estão registradas no arquivo `requirements.txt`.
 
 ## Estrutura do projeto
 
 ```text
 P0-Primeiro-fluxo-com-LLM/
 │
+├── tests/
+│   ├── test_config.py
+│   ├── test_gemini_service.py
+│   ├── test_main.py
+│   └── test_validation.py
+│
 ├── .env.example
 ├── .gitignore
+├── config.py
+├── gemini_service.py
 ├── main.py
+├── prompt.py
 ├── README.md
 └── requirements.txt
 ```
+
+As responsabilidades estão organizadas da seguinte maneira:
+
+- **main.py:** coordena a execução, captura a entrada e apresenta o resultado.
+- **config.py:** carrega as configurações e inicializa o cliente Gemini.
+- **prompt.py:** prepara as instruções enviadas ao modelo.
+- **gemini_service.py:** realiza a chamada ao Gemini, processa a resposta e trata os erros relacionados ao serviço.
+- **tests/:** contém os testes automatizados das funcionalidades e dos cenários de erro.
+
+O arquivo `.env` é criado localmente pelo usuário e não deve ser enviado ao repositório. As pastas `.venv/` e `__pycache__/` também são arquivos locais ignorados pelo Git.
+
+## Limites do projeto
+
+O projeto mantém o escopo de uma aplicação Python executada localmente, com entrada e saída textual e integração com um único modelo de linguagem.
+
+Não fazem parte do escopo:
+
+- Interface gráfica ou aplicação web;
+- Aplicativo móvel;
+- Banco de dados;
+- Autenticação de usuários;
+- Integração com múltiplos modelos;
+- RAG ou agentes autônomos;
+- Treinamento ou ajuste de modelos;
+- Implantação em nuvem.
+
+A aplicação tem finalidade acadêmica e experimental, não substituindo materiais didáticos ou a avaliação de um professor.
 
 ## Pré-requisitos
 
 Antes de executar o projeto, é necessário ter instalado:
 
-- Python 3.14 ou compatível com as dependências utilizadas.
-- Git.
+- Python 3.14.0;
+- Git;
 - Uma chave de API do Google Gemini.
 
-## Instalação e configuração
+Também é necessário possuir acesso à internet para realizar as solicitações ao modelo.
+
+## Instalação
 
 ### 1. Clonar o repositório
 
@@ -82,24 +151,40 @@ py -3.14 -m venv .venv
 ### 5. Instalar as dependências
 
 ```powershell
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-### 6. Configurar a chave de API
+## Configuração de acesso ao Gemini
+
+A aplicação utiliza a API do Google Gemini e necessita de uma chave de API para realizar as solicitações.
+
+### 1. Obter uma chave de API
+
+A chave pode ser obtida por meio do Google AI Studio:
+
+https://aistudio.google.com/apikey
+
+### 2. Criar o arquivo .env
 
 Na raiz do projeto, crie um arquivo chamado `.env`, utilizando o `.env.example` como referência.
 
-Adicione sua chave de API:
+Adicione a variável de ambiente:
 
 ```env
 GEMINI_API_KEY=sua_chave_de_api
 ```
 
-**Importante:** o arquivo `.env` contém credenciais privadas e não deve ser compartilhado ou enviado ao GitHub.
+Substitua `sua_chave_de_api` pela chave obtida no serviço.
 
-## Como executar
+O arquivo `.env` contém informações privadas e não deve ser compartilhado ou enviado ao GitHub.
 
-Com o ambiente virtual ativado e as dependências instaladas, execute:
+O arquivo `.env.example` deve permanecer no repositório, sem conter credenciais reais.
+
+O `.gitignore` é utilizado para impedir que arquivos locais e informações sensíveis sejam incluídos no versionamento.
+
+## Execução
+
+Com o ambiente virtual ativado, as dependências instaladas e a chave de API configurada, execute:
 
 ```powershell
 python main.py
@@ -107,21 +192,108 @@ python main.py
 
 O programa solicitará uma frase para análise sintática.
 
-## Exemplo de utilização
+## Exemplo de entrada e saída
 
 **Entrada:**
 
 ```text
-Digite uma frase para análise sintática: A menina comprou um livro ontem
+Digite uma frase para análise sintática: O aluno estudou bastante para a prova.
 ```
 
-**Saída:**
+**Exemplo de saída:**
 
-A aplicação apresenta uma análise contendo os elementos sintáticos identificados, seguida de uma explicação sobre a estrutura da oração e a relação entre seus componentes.
+```text
+ANÁLISE SINTÁTICA
 
-## Observações
+Frase analisada: O aluno estudou bastante para a prova.
 
-A análise é realizada por um Modelo de Linguagem de Grande Porte (LLM). Portanto, os resultados podem variar conforme a interpretação do modelo e a complexidade da construção sintática apresentada.
+- Sujeito: O aluno
+- Núcleo do sujeito: aluno
+- Predicado: estudou bastante para a prova
+- Núcleo do predicado: estudou
+- Verbo: estudou
+- Objeto direto: Não identificado
+- Objeto indireto: Não identificado
+- Adjunto adverbial: bastante (tipo: intensidade)
+  e para a prova (tipo: finalidade)
+```
+
+Após a identificação dos elementos sintáticos, a aplicação apresenta uma explicação aprofundada sobre a estrutura da oração.
+
+A resposta apresentada é produzida pelo modelo e pode variar conforme a interpretação da frase.
+
+## Tratamento de erros
+
+A aplicação possui tratamentos para situações previsíveis, evitando que erros técnicos sejam apresentados diretamente ao usuário.
+
+Entre os cenários tratados estão:
+
+- Entrada vazia;
+- Ausência da chave de API;
+- Credencial inválida;
+- Falha de conexão;
+- Timeout na solicitação;
+- Indisponibilidade do serviço;
+- Resposta vazia;
+- Resposta em formato inesperado.
+
+Quando ocorre uma entrada vazia, a aplicação impede o envio da solicitação ao Gemini e apresenta uma orientação ao usuário.
+
+Nos casos de falha de comunicação, configuração ou resposta, são apresentadas mensagens compreensíveis, sem exibir rastreamentos técnicos extensos.
+
+## Testes e validação
+
+O projeto utiliza `unittest` e `unittest.mock` para verificar o funcionamento da aplicação e o tratamento de situações de sucesso e falha.
+
+### Testes simulados
+
+Os testes automatizados simulam comportamentos do serviço Gemini, permitindo verificar o tratamento de diferentes situações sem realizar chamadas reais à API.
+
+São contemplados os seguintes cenários:
+
+- Ausência da chave de API;
+- Credencial inválida;
+- Falha de conexão;
+- Timeout;
+- Indisponibilidade do serviço;
+- Erros genéricos da API;
+- Resposta vazia;
+- Resposta em formato inesperado;
+- Validação de entrada;
+- Execução e tratamento de erros na aplicação.
+
+Esses testes utilizam objetos simulados e não dependem de uma conexão real com o Gemini.
+
+### Testes reais
+
+O funcionamento normal foi validado por meio da execução da aplicação com uma chave de API válida, realizando uma solicitação real ao Gemini e recebendo uma análise sintática.
+
+Também foi realizada uma execução com entrada vazia, verificando que a aplicação impede o envio da solicitação ao modelo.
+
+### Executar os testes automatizados
+
+Com o ambiente virtual ativado, execute:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Na versão intermediária, foram executados 18 testes automatizados, todos aprovados.
+
+Os testes simulados verificam a lógica local e o tratamento de erros sem consumir solicitações da API do Gemini.
+
+## Limitações conhecidas
+
+- A qualidade da análise depende da interpretação realizada pelo modelo de linguagem.
+- Os resultados podem variar entre solicitações.
+- A aplicação depende de conexão com a internet e da disponibilidade da API do Google Gemini.
+- A análise produzida pelo modelo pode apresentar classificações incorretas, sendo recomendada a conferência dos resultados em contextos acadêmicos.
+
+## Vídeo de demonstração
+
+**Vídeo:** a ser disponibilizado após a conclusão do projeto.
+
+O vídeo será publicado no YouTube como não listado e apresentará o problema escolhido, o funcionamento da aplicação, uma execução real, um cenário de falha, decisões técnicas e uma reflexão sobre o desenvolvimento.
 
 ## Autoria
 
