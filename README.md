@@ -253,22 +253,32 @@ São contemplados os seguintes cenários:
 
 - Ausência da chave de API;
 - Credencial inválida;
+- Erro de autenticação;
 - Falha de conexão;
 - Timeout;
 - Indisponibilidade do serviço;
 - Erros genéricos da API;
 - Resposta vazia;
+- Resposta contendo apenas espaços;
 - Resposta em formato inesperado;
 - Validação de entrada;
-- Execução e tratamento de erros na aplicação.
+- Execução bem-sucedida e tratamento de erros na aplicação.
 
 Esses testes utilizam objetos simulados e não dependem de uma conexão real com o Gemini.
 
 ### Testes reais
 
-O funcionamento normal foi validado por meio da execução da aplicação com uma chave de API válida, realizando uma solicitação real ao Gemini e recebendo uma análise sintática.
+Além dos testes automatizados, foram realizadas execuções manuais utilizando a API do Google Gemini.
 
-Também foi realizada uma execução com entrada vazia, verificando que a aplicação impede o envio da solicitação ao modelo.
+Foram verificados os seguintes cenários:
+
+- **Entrada simples:** análise da frase "O aluno estudou bastante para a prova.", verificando a identificação dos elementos sintáticos.
+- **Entrada com acentuação e termos coordenados:** análise da frase "A menina comprou pão, café e açúcar.", verificando o processamento de caracteres especiais e a identificação dos objetos coordenados.
+- **Entrada complexa:** análise da frase "Embora estivesse cansado, o estudante terminou o trabalho porque precisava entregá-lo no dia seguinte.", verificando a interpretação de orações subordinadas adverbiais concessivas e causais.
+- **Entrada vazia:** verificação de que a aplicação impede o envio de uma solicitação sem conteúdo.
+- **Credencial inválida:** utilização temporária de uma chave inválida para verificar se a aplicação identifica o erro de autenticação e apresenta uma mensagem específica ao usuário.
+
+Os testes com credenciais inválidas foram realizados sem expor ou compartilhar a chave utilizada.
 
 ### Executar os testes automatizados
 
@@ -278,7 +288,7 @@ Com o ambiente virtual ativado, execute:
 python -m unittest discover -s tests -v
 ```
 
-Na versão intermediária, foram executados 18 testes automatizados, todos aprovados.
+Na versão intermediária, foram executados 19 testes automatizados, todos aprovados.
 
 Os testes simulados verificam a lógica local e o tratamento de erros sem consumir solicitações da API do Gemini.
 
@@ -287,7 +297,7 @@ Os testes simulados verificam a lógica local e o tratamento de erros sem consum
 - A qualidade da análise depende da interpretação realizada pelo modelo de linguagem.
 - Os resultados podem variar entre solicitações.
 - A aplicação depende de conexão com a internet e da disponibilidade da API do Google Gemini.
-- A análise produzida pelo modelo pode apresentar classificações incorretas, sendo recomendada a conferência dos resultados em contextos acadêmicos.
+- A análise produzida pelo modelo pode apresentar classificações incorretas ou imprecisões na identificação das relações sintáticas, especialmente em períodos compostos. Por isso, recomenda-se conferir os resultados em contextos acadêmicos.
 
 ## Vídeo de demonstração
 

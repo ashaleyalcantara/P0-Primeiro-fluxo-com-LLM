@@ -32,7 +32,7 @@ def call_gemini(client, prompt):
         ) from None
 
     except ClientError as error:
-        error_message = (error.message or "").lower()
+        error_message = str(error).lower()
 
         if error.code in (401, 403) or (
             "api key" in error_message
@@ -55,6 +55,14 @@ def call_gemini(client, prompt):
         raise GeminiServiceError(
             "Ocorreu um erro ao processar sua solicitação no Gemini."
         ) from None
+
+    except Exception as error:
+        if type(error).__name__ == "AuthenticationError":
+            raise GeminiServiceError(
+                "A credencial do Gemini é inválida. Verifique sua configuração."
+            ) from None
+
+        raise
 
 
 def process_response(interaction):
