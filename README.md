@@ -377,9 +377,9 @@ O arquivo `.env` e a chave de API permaneceram na pasta local do projeto, sem ne
 
 ## Vídeo de demonstração
 
-**Vídeo:** [INSERIR LINK DO VÍDEO AQUI]
+**Vídeo:** [Assistir à apresentação do projeto no YouTube](https://youtu.be/3RyzYCtCv7I)
 
-O vídeo será publicado no YouTube como não listado e apresentará o problema escolhido, o funcionamento da aplicação, uma execução real, um cenário de falha, decisões técnicas e uma reflexão sobre o desenvolvimento.
+O vídeo apresenta o desenvolvimento do projeto, o problema escolhido, o funcionamento da aplicação, uma execução real, um cenário de falha, as principais decisões técnicas e uma reflexão sobre os aprendizados adquiridos durante a capacitação.
 
 ## Autoria
 
