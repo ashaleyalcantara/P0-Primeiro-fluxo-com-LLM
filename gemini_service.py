@@ -3,20 +3,21 @@ from google.genai.errors import APIError, ClientError, ServerError
 import httpx2
 
 
-MODEL_NAME = "gemini-3.5-flash-lite"
-
-
 class GeminiServiceError(Exception):
     """Representa erros tratados durante a comunicação com o Gemini."""
 
 
-def call_gemini(client, prompt):
-    """Envia a solicitação ao Gemini e trata possíveis falhas."""
+def call_gemini(client, prompt, settings):
+    """Envia a solicitação ao Gemini com configurações personalizadas."""
 
     try:
         interaction = client.interactions.create(
-            model=MODEL_NAME,
-            input=prompt
+            model=settings["model"],
+            input=prompt,
+            generation_config={
+                "max_output_tokens": settings["max_output_tokens"],
+                "temperature": settings["temperature"]
+            }
         )
 
         return interaction
