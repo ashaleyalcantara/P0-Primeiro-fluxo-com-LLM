@@ -1,3 +1,4 @@
+
 # Analisador Sintático de Frases em Português
 
 Projeto desenvolvido como parte do **P0 — Primeiro Fluxo com LLM**, com o objetivo de explorar a integração entre Python e Modelos de Linguagem de Grande Porte (LLMs).
@@ -60,7 +61,7 @@ A aplicação identifica os seguintes elementos:
 - **unittest:** framework utilizado nos testes automatizados.
 - **unittest.mock:** recursos utilizados para simular comportamentos e respostas do serviço.
 
-As dependências estão registradas no arquivo `requirements.txt`.
+As dependências estão registradas no arquivo `requirements.txt`, com suas versões fixadas para facilitar a reprodução do ambiente.
 
 ## Estrutura do projeto
 
@@ -77,6 +78,7 @@ P0-Primeiro-fluxo-com-LLM/
 ├── .gitignore
 ├── config.py
 ├── gemini_service.py
+├── logging_config.py
 ├── main.py
 ├── prompt.py
 ├── README.md
@@ -89,9 +91,10 @@ As responsabilidades estão organizadas da seguinte maneira:
 - **config.py:** carrega as configurações e inicializa o cliente Gemini.
 - **prompt.py:** prepara as instruções enviadas ao modelo.
 - **gemini_service.py:** realiza a chamada ao Gemini, processa a resposta e trata os erros relacionados ao serviço.
+- **logging_config.py:** configura os registros de execução da aplicação.
 - **tests/:** contém os testes automatizados das funcionalidades e dos cenários de erro.
 
-O arquivo `.env` é criado localmente pelo usuário e não deve ser enviado ao repositório. As pastas `.venv/` e `__pycache__/` também são arquivos locais ignorados pelo Git.
+O arquivo `.env` é criado localmente pelo usuário e não deve ser enviado ao repositório. As pastas `.venv/`, `__pycache__/` e `logs/` também são ignoradas pelo Git.
 
 ## Limites do projeto
 
@@ -168,19 +171,65 @@ https://aistudio.google.com/apikey
 
 Na raiz do projeto, crie um arquivo chamado `.env`, utilizando o `.env.example` como referência.
 
-Adicione a variável de ambiente:
+Configure as seguintes variáveis:
 
 ```env
 GEMINI_API_KEY=sua_chave_de_api
+
+# Configuracoes do modelo
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_MAX_OUTPUT_TOKENS=2048
+GEMINI_TEMPERATURE=0.2
 ```
 
 Substitua `sua_chave_de_api` pela chave obtida no serviço.
+
+### 3. Configurações do modelo
+
+As configurações permitem modificar o comportamento da geração sem alterar diretamente o código da aplicação.
+
+| Variável | Descrição | Valor padrão |
+|---|---|---|
+| `GEMINI_API_KEY` | Chave de acesso à API | Obrigatória |
+| `GEMINI_MODEL` | Modelo Gemini utilizado | `gemini-3.5-flash-lite` |
+| `GEMINI_MAX_OUTPUT_TOKENS` | Limite máximo de tokens da resposta | `2048` |
+| `GEMINI_TEMPERATURE` | Temperatura da geração | `0.2` |
+
+O limite máximo de tokens deve ser um número inteiro maior que zero. A temperatura deve ser um número entre `0` e `2`.
+
+Caso as configurações opcionais não sejam informadas, a aplicação utiliza os valores padrão.
 
 O arquivo `.env` contém informações privadas e não deve ser compartilhado ou enviado ao GitHub.
 
 O arquivo `.env.example` deve permanecer no repositório, sem conter credenciais reais.
 
-O `.gitignore` é utilizado para impedir que arquivos locais e informações sensíveis sejam incluídos no versionamento.
+O `.gitignore` impede que arquivos locais e informações sensíveis sejam incluídos no versionamento.
+
+## Registros de execução
+
+A aplicação utiliza o módulo `logging` do Python para registrar eventos importantes durante sua execução.
+
+Os registros são armazenados automaticamente no arquivo:
+
+```text
+logs/app.log
+```
+
+Também são apresentados no terminal.
+
+Entre os eventos registrados estão:
+
+- Início da aplicação;
+- Recebimento de entrada;
+- Carregamento das configurações;
+- Envio da solicitação ao Gemini;
+- Recebimento da resposta;
+- Conclusão da análise;
+- Ocorrência de erros.
+
+Os registros não armazenam chaves de API, credenciais, frases digitadas pelo usuário, prompts ou respostas do modelo. Dessa forma, busca-se evitar a exposição de informações pessoais ou conteúdo desnecessário.
+
+A pasta `logs/` é criada automaticamente durante a execução e não é enviada ao repositório.
 
 ## Execução
 
@@ -239,7 +288,7 @@ Entre os cenários tratados estão:
 
 Quando ocorre uma entrada vazia, a aplicação impede o envio da solicitação ao Gemini e apresenta uma orientação ao usuário.
 
-Nos casos de falha de comunicação, configuração ou resposta, são apresentadas mensagens compreensíveis, sem exibir rastreamentos técnicos extensos.
+Nos casos de falha de comunicação, configuração ou resposta, são apresentadas mensagens compreensíveis, sem exibir rastreamentos técnicos extensos ao usuário.
 
 ## Testes e validação
 
@@ -262,7 +311,9 @@ São contemplados os seguintes cenários:
 - Resposta contendo apenas espaços;
 - Resposta em formato inesperado;
 - Validação de entrada;
-- Execução bem-sucedida e tratamento de erros na aplicação.
+- Carregamento das configurações;
+- Execução bem-sucedida e tratamento de erros na aplicação;
+- Verificação de que a entrada do usuário não é armazenada nos registros.
 
 Esses testes utilizam objetos simulados e não dependem de uma conexão real com o Gemini.
 
@@ -288,9 +339,34 @@ Com o ambiente virtual ativado, execute:
 python -m unittest discover -s tests -v
 ```
 
-Na versão intermediária, foram executados 19 testes automatizados, todos aprovados.
+Na versão avançada, a suíte de testes possui **26 testes automatizados**, que verificam a lógica local, o carregamento das configurações, o processamento de respostas e o tratamento de erros sem realizar chamadas reais ao Gemini.
 
-Os testes simulados verificam a lógica local e o tratamento de erros sem consumir solicitações da API do Gemini.
+
+### Validação em ambiente limpo
+
+Para verificar a possibilidade de reprodução do projeto em um ambiente independente, foi criado um novo ambiente virtual, separado do ambiente utilizado durante o desenvolvimento.
+
+A validação foi realizada com as seguintes etapas:
+
+1. Criação de um novo ambiente virtual utilizando Python 3.14.0.
+2. Ativação do ambiente independente `.venv-teste`.
+3. Instalação das dependências por meio do arquivo `requirements.txt`, respeitando as versões especificadas.
+4. Execução da suíte de testes automatizados.
+5. Execução manual da aplicação utilizando a API real do Google Gemini.
+
+**Resultados obtidos:**
+
+- **Ambiente:** Python 3.14.0.
+- **Dependências:** instalação concluída com sucesso a partir do `requirements.txt`.
+- **Testes automatizados:** 26 testes executados e aprovados.
+- **Execução real:** aplicação iniciada corretamente, carregou as configurações do arquivo `.env` e realizou uma análise sintática utilizando o Gemini.
+- **Registros de execução:** eventos registrados corretamente durante o processamento.
+
+Durante a execução real, ocorreu uma resposta HTTP 503 (Service Unavailable) na primeira tentativa de comunicação com o Gemini. Uma nova tentativa foi realizada com sucesso, recebendo HTTP 200 (OK) e retornando a análise sintática solicitada.
+
+A validação demonstrou que o projeto pode ser instalado e executado em um ambiente virtual independente, sem depender das instalações de pacotes presentes no ambiente original de desenvolvimento.
+
+O arquivo `.env` e a chave de API permaneceram na pasta local do projeto, sem necessidade de gerar uma nova credencial ou incluí-la no repositório.
 
 ## Limitações conhecidas
 
@@ -301,7 +377,7 @@ Os testes simulados verificam a lógica local e o tratamento de erros sem consum
 
 ## Vídeo de demonstração
 
-**Vídeo:** a ser disponibilizado após a conclusão do projeto.
+**Vídeo:** [INSERIR LINK DO VÍDEO AQUI]
 
 O vídeo será publicado no YouTube como não listado e apresentará o problema escolhido, o funcionamento da aplicação, uma execução real, um cenário de falha, decisões técnicas e uma reflexão sobre o desenvolvimento.
 
