@@ -1,12 +1,7 @@
-# Ambiente virtual
 .venv/
-
-# Credenciais
+.venv-teste/
 .env
-
-# Arquivos Python temporários
 __pycache__/
 *.py[cod]
-
-# Configurações locais do VS Code
 .vscode/
+logs/
