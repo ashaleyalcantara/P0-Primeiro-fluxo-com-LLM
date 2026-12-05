@@ -10,6 +10,17 @@ from main import main
 
 class TestMain(unittest.TestCase):
 
+    def setUp(self):
+        self.client = "cliente"
+
+        self.settings = {
+            "model": "gemini-3.5-flash-lite",
+            "max_output_tokens": 2048,
+            "temperature": 0.2
+        }
+
+        self.configuration = (self.client, self.settings)
+
     def test_empty_input(self):
         with patch("main.get_user_input", return_value=None):
             with patch("main.load_configuration") as mock_config:
@@ -22,9 +33,15 @@ class TestMain(unittest.TestCase):
 
     def test_successful_execution(self):
         with patch("main.get_user_input", return_value="O aluno estudou."):
-            with patch("main.load_configuration", return_value="cliente"):
+            with patch(
+                "main.load_configuration",
+                return_value=self.configuration
+            ):
                 with patch("main.build_prompt", return_value="prompt"):
-                    with patch("main.call_gemini", return_value="interacao"):
+                    with patch(
+                        "main.call_gemini",
+                        return_value="interacao"
+                    ) as mock_call:
                         with patch(
                             "main.process_response",
                             return_value="Análise sintática concluída."
@@ -33,6 +50,12 @@ class TestMain(unittest.TestCase):
 
                             with redirect_stdout(output):
                                 main()
+
+                            mock_call.assert_called_once_with(
+                                self.client,
+                                "prompt",
+                                self.settings
+                            )
 
         self.assertIn("ANÁLISE SINTÁTICA", output.getvalue())
         self.assertIn("O aluno estudou.", output.getvalue())
@@ -61,7 +84,10 @@ class TestMain(unittest.TestCase):
 
     def test_gemini_service_error(self):
         with patch("main.get_user_input", return_value="O aluno estudou."):
-            with patch("main.load_configuration", return_value="cliente"):
+            with patch(
+                "main.load_configuration",
+                return_value=self.configuration
+            ):
                 with patch("main.build_prompt", return_value="prompt"):
                     with patch("main.call_gemini") as mock_call:
                         mock_call.side_effect = GeminiServiceError(
@@ -81,9 +107,15 @@ class TestMain(unittest.TestCase):
 
     def test_invalid_response(self):
         with patch("main.get_user_input", return_value="O aluno estudou."):
-            with patch("main.load_configuration", return_value="cliente"):
+            with patch(
+                "main.load_configuration",
+                return_value=self.configuration
+            ):
                 with patch("main.build_prompt", return_value="prompt"):
-                    with patch("main.call_gemini", return_value="interacao"):
+                    with patch(
+                        "main.call_gemini",
+                        return_value="interacao"
+                    ):
                         with patch(
                             "main.process_response",
                             side_effect=ValueError(
@@ -103,7 +135,10 @@ class TestMain(unittest.TestCase):
 
     def test_unexpected_error(self):
         with patch("main.get_user_input", return_value="O aluno estudou."):
-            with patch("main.load_configuration", return_value="cliente"):
+            with patch(
+                "main.load_configuration",
+                return_value=self.configuration
+            ):
                 with patch("main.build_prompt", return_value="prompt"):
                     with patch("main.call_gemini") as mock_call:
                         mock_call.side_effect = RuntimeError(
@@ -121,6 +156,37 @@ class TestMain(unittest.TestCase):
         )
         self.assertNotIn("Technical error", output.getvalue())
         self.assertNotIn("Traceback", output.getvalue())
+
+
+    def test_logs_do_not_include_user_input(self):
+        frase = "Esta frase nao deve aparecer nos logs."
+
+        with patch("builtins.input", return_value=frase):
+            with patch(
+                "main.load_configuration",
+                return_value=self.configuration
+            ):
+                with patch("main.build_prompt", return_value="prompt"):
+                    with patch(
+                        "main.call_gemini",
+                        return_value="interacao"
+                    ):
+                        with patch(
+                            "main.process_response",
+                            return_value="Analise concluida."
+                        ):
+                            with self.assertLogs(
+                                "main",
+                                level="INFO"
+                            ) as captured:
+                                main()
+
+        registros = "\n".join(captured.output)
+
+        self.assertIn("Aplicação iniciada.", registros)
+        self.assertIn("Entrada recebida para análise.", registros)
+        self.assertIn("Análise concluída com sucesso.", registros)
+        self.assertNotIn(frase, registros)
 
 
 if __name__ == "__main__":
